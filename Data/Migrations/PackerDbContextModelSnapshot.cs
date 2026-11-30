@@ -246,6 +246,15 @@ namespace Packer.Data.Migrations
                     b.Property<DateOnly>("DateStart")
                         .HasColumnType("date");
 
+                    b.Property<double?>("ElevationFeet")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");

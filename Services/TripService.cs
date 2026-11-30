@@ -20,7 +20,10 @@ public class TripService(TripRepository tripRepository)
             DateEnd = request.DateEnd,
             address = request.Address.Trim(),
             city = request.City.Trim(),
-            state = request.State.Trim()
+            state = request.State.Trim(),
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+            ElevationFeet = request.ElevationFeet
         };
 
         await tripRepository.AddAsync(trip, cancellationToken);
@@ -65,6 +68,10 @@ public class TripService(TripRepository tripRepository)
         trip.address = address;
         trip.city = city;
         trip.state = state;
+        trip.Latitude = request.Latitude ?? trip.Latitude;
+        trip.Longitude = request.Longitude ?? trip.Longitude;
+        if (request.HasElevationFeet)
+            trip.ElevationFeet = request.ElevationFeet;
 
         await tripRepository.PatchAsync(cancellationToken);
         return ToResponse(trip);
@@ -98,6 +105,7 @@ public class TripService(TripRepository tripRepository)
     private static TripResponse ToResponse(Trip trip)
     {
         return new TripResponse(trip.Id, trip.UserId, trip.Name, trip.DateStart, trip.DateEnd,
-            trip.address, trip.city, trip.state, trip.Version, trip.CreatedAt, trip.UpdatedAt);
+            trip.address, trip.city, trip.state, trip.Latitude, trip.Longitude, trip.ElevationFeet,
+            trip.Version, trip.CreatedAt, trip.UpdatedAt);
     }
 }

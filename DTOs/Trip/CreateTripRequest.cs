@@ -20,4 +20,12 @@ public class CreateTripRequest
 
     [Required]
     public required string State { get; init; }
+
+    [Range(-90d, 90d)]
+    public required double Latitude { get; init; }
+
+    [Range(-180d, 180d)]
+    public required double Longitude { get; init; }
+
+    public double? ElevationFeet { get; init; }
 }

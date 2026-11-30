@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Packer.Clients;
 using Packer.Data;
 using Packer.Models;
 using Packer.Repositories;
@@ -29,6 +30,12 @@ builder.Services.AddScoped<TripGearRepository>();
 builder.Services.AddScoped<TripGearService>();
 builder.Services.AddScoped<TripFoodRepository>();
 builder.Services.AddScoped<TripFoodService>();
+builder.Services.AddScoped<WeatherService>();
+builder.Services.AddHttpClient<IWeatherClient, OpenMeteoClient>(client =>
+{
+    client.BaseAddress = new Uri("https://api.open-meteo.com/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 

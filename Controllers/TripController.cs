@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,7 @@ namespace Packer.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/trips")]
-public class TripController(TripService tripService, UserManager<User> userManager) : ControllerBase
+public class TripController(TripService tripService, WeatherService weatherService, UserManager<User> userManager) : ControllerBase
 {
     [HttpPost]
     public async Task<ActionResult<TripResponse>> Add(
@@ -91,5 +92,33 @@ public class TripController(TripService tripService, UserManager<User> userManag
 
         var trip = await tripService.DeleteAsync(id, account.Id, cancellationToken);
         return trip is null ? NotFound() : Ok(trip);
+    }
+
+    [HttpGet("{tripId:guid}/weather")]
+    public async Task<ActionResult<TripWeatherResponse>> GetWeather(Guid tripId, CancellationToken cancellationToken)
+    {
+        var account = await userManager.GetUserAsync(User);
+        if (account is null)
+            return Unauthorized();
+
+        var trip = await tripService.GetAsync(tripId, account.Id, cancellationToken);
+        if (trip is null)
+            return NotFound();
+
+        try
+        {
+            var forecast = await weatherService.GetForecastAsync(trip, cancellationToken);
+            return forecast is null
+                ? NotFound(new { message = "No forecast is available for the trip dates." })
+                : Ok(forecast);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return Problem(statusCode: StatusCodes.Status504GatewayTimeout, title: "The weather provider timed out.");
+        }
+        catch (Exception error) when (error is HttpRequestException or JsonException or InvalidDataException)
+        {
+            return Problem(statusCode: StatusCodes.Status502BadGateway, title: "The weather provider could not return a forecast.");
+        }
     }
 }
