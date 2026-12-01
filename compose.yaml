@@ -6,6 +6,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
+      GEOAPIFY_API_KEY: "${GEOAPIFY_API_KEY:-}"
       PACKER_POSTGRES_CONNECTION_STRING: "Host=db;Port=5432;Database=packer;Username=packer;Password=${PACKER_DB_PASSWORD:?Set PACKER_DB_PASSWORD}"
     depends_on:
       migrate:

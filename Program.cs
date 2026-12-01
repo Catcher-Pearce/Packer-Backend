@@ -31,11 +31,17 @@ builder.Services.AddScoped<TripGearService>();
 builder.Services.AddScoped<TripFoodRepository>();
 builder.Services.AddScoped<TripFoodService>();
 builder.Services.AddScoped<WeatherService>();
+builder.Services.AddScoped<LocationSearchService>();
 builder.Services.AddHttpClient<IWeatherClient, OpenMeteoClient>(client =>
 {
     client.BaseAddress = new Uri("https://api.open-meteo.com/");
     client.Timeout = TimeSpan.FromSeconds(10);
 });
+builder.Services.AddHttpClient<GeoapifyClient>(client =>
+{
+    client.BaseAddress = new Uri("https://api.geoapify.com/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+}).RemoveAllLoggers();
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 
