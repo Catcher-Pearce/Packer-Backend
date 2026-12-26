@@ -18,9 +18,7 @@ public class TripService(TripRepository tripRepository)
             Name = request.Name.Trim(),
             DateStart = request.DateStart,
             DateEnd = request.DateEnd,
-            address = request.Address.Trim(),
-            city = request.City.Trim(),
-            state = request.State.Trim(),
+            Location = request.Location.Trim(),
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             ElevationFeet = request.ElevationFeet
@@ -58,16 +56,12 @@ public class TripService(TripRepository tripRepository)
         if (request.Name is { } name && string.IsNullOrWhiteSpace(name))
             throw new ValidationException("Name must contain a non-whitespace character.");
 
-        var address = ValidateLocation(request.Address, nameof(request.Address)) ?? trip.address;
-        var city = ValidateLocation(request.City, nameof(request.City)) ?? trip.city;
-        var state = ValidateLocation(request.State, nameof(request.State)) ?? trip.state;
+        var location = ValidateLocation(request.Location, nameof(request.Location)) ?? trip.Location;
 
         trip.DateStart = dateStart;
         trip.DateEnd = dateEnd;
         trip.Name = request.Name?.Trim() ?? trip.Name;
-        trip.address = address;
-        trip.city = city;
-        trip.state = state;
+        trip.Location = location;
         trip.Latitude = request.Latitude ?? trip.Latitude;
         trip.Longitude = request.Longitude ?? trip.Longitude;
         if (request.HasElevationFeet)
@@ -105,7 +99,7 @@ public class TripService(TripRepository tripRepository)
     private static TripResponse ToResponse(Trip trip)
     {
         return new TripResponse(trip.Id, trip.UserId, trip.Name, trip.DateStart, trip.DateEnd,
-            trip.address, trip.city, trip.state, trip.Latitude, trip.Longitude, trip.ElevationFeet,
+            trip.Location, trip.Latitude, trip.Longitude, trip.ElevationFeet,
             trip.Version, trip.CreatedAt, trip.UpdatedAt);
     }
 }

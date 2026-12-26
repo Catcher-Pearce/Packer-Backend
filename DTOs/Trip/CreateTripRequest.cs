@@ -13,13 +13,7 @@ public class CreateTripRequest
     public required DateOnly DateEnd { get; init; }
 
     [Required]
-    public required string Address { get; init; }
-
-    [Required]
-    public required string City { get; init; }
-
-    [Required]
-    public required string State { get; init; }
+    public required string Location { get; init; }
 
     [Range(-90d, 90d)]
     public required double Latitude { get; init; }

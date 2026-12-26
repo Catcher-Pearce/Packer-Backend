@@ -10,9 +10,7 @@ public class Trip
     public required DateOnly DateStart { get; set; }
     public required DateOnly DateEnd { get; set; }
     
-    public required string address { get; set; }
-    public required string city { get; set; }
-    public required string state { get; set; }
+    public required string Location { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public double? ElevationFeet { get; set; }
