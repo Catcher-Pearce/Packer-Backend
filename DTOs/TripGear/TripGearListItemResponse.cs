@@ -11,6 +11,7 @@ public record TripGearListItemResponse(
     decimal WeightOunces,
     [property: JsonConverter(typeof(JsonStringEnumConverter<GearCategory>))] GearCategory Category,
     bool IsConsumable,
+    bool IsStackable,
     int Quantity,
     bool IsPacked,
     long Version,

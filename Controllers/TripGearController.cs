@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -35,14 +36,21 @@ public class TripGearController(TripGearService service, UserManager<User> userM
         if (request.Id == Guid.Empty)
             return BadRequest(new { message = "Id must be a non-empty UUID." });
 
-        var result = await service.AddAsync(tripId, account.Id, gearId, request, cancellationToken);
-        if (result.AlreadyExists)
-            return Conflict(new { message = "This gear is already on the trip or the UUID is already in use." });
+        try
+        {
+            var result = await service.AddAsync(tripId, account.Id, gearId, request, cancellationToken);
+            if (result.AlreadyExists)
+                return Conflict(new { message = "This gear is already on the trip or the UUID is already in use." });
 
-        if (result.Item is null)
-            return NotFound();
+            if (result.Item is null)
+                return NotFound();
 
-        return StatusCode(StatusCodes.Status201Created, result.Item);
+            return StatusCode(StatusCodes.Status201Created, result.Item);
+        }
+        catch (ValidationException error)
+        {
+            return BadRequest(new { message = error.Message });
+        }
     }
 
     [HttpDelete("{gearId:guid}")]

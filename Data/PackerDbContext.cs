@@ -78,6 +78,7 @@ public class PackerDbContext(DbContextOptions<PackerDbContext> options)
 
         gear.Property(item => item.Category).HasConversion<string>();
         gear.Property(item => item.IsConsumable).HasDefaultValue(false);
+        gear.Property(item => item.IsStackable).HasDefaultValue(false);
         gear.HasOne(item => item.User)
             .WithMany()
             .HasForeignKey(item => item.UserId);

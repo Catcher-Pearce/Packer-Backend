@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Packer.Data;
@@ -18,7 +19,8 @@ public class TripGearRepository(PackerDbContext db)
                 .OrderBy(item => item.GearId)
                 .Select(item => new TripGearListItemResponse(
                     item.Id, item.TripId, item.GearId, item.Gear.Name, item.Gear.WeightOunces,
-                    item.Gear.Category, item.Gear.IsConsumable, item.Quantity, item.IsPacked,
+                    item.Gear.Category, item.Gear.IsConsumable, item.Gear.IsStackable,
+                    item.Quantity, item.IsPacked,
                     item.Version, item.CreatedAt, item.UpdatedAt))
                 .ToList())
             .SingleOrDefaultAsync(cancellationToken);
@@ -32,10 +34,15 @@ public class TripGearRepository(PackerDbContext db)
         if (!ownsTrip)
             return (false, false);
 
-        var ownsGear = await db.Gear.AnyAsync(
-            gear => gear.Id == item.GearId && gear.UserId == userId, cancellationToken);
-        if (!ownsGear)
+        var isStackable = await db.Gear
+            .Where(gear => gear.Id == item.GearId && gear.UserId == userId)
+            .Select(gear => (bool?)gear.IsStackable)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (isStackable is null)
             return (false, false);
+
+        if (!isStackable.Value && item.Quantity > 1)
+            throw new ValidationException("Non-stackable gear can only have a quantity of one.");
 
         db.TripGear.Add(item);
         try

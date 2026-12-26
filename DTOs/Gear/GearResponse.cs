@@ -14,6 +14,7 @@ public record GearResponse(
     [property: JsonPropertyName("updated_at")] DateTimeOffset UpdatedAt)
 {
     public bool IsConsumable { get; init; }
+    public bool IsStackable { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SleepingBagDetailsResponse? SleepingBag { get; init; }

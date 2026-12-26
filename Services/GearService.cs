@@ -29,7 +29,8 @@ public class GearService(GearRepository repository)
             Name = request.Name.Trim(),
             WeightOunces = request.WeightOunces!.Value,
             Category = request.Category!.Value,
-            IsConsumable = request.IsConsumable
+            IsConsumable = request.IsConsumable,
+            IsStackable = request.IsStackable
         };
 
         if (request.SleepingBag is { } details)
@@ -69,6 +70,9 @@ public class GearService(GearRepository repository)
 
         if (request.IsConsumable is { } isConsumable)
             gear.IsConsumable = isConsumable;
+
+        if (request.IsStackable is { } isStackable)
+            gear.IsStackable = isStackable;
 
         await repository.PatchAsync(cancellationToken);
         return ToResponse(gear);
@@ -118,6 +122,7 @@ public class GearService(GearRepository repository)
             gear.Version, gear.CreatedAt, gear.UpdatedAt)
         {
             IsConsumable = gear.IsConsumable,
+            IsStackable = gear.IsStackable,
             SleepingBag = gear.Category == GearCategory.SleepingBag && gear.SleepingBag is { } details
                 ? new SleepingBagDetailsResponse(details.LowerLimitTempF, details.ComfortTempF)
                 : null
