@@ -390,6 +390,9 @@ namespace Packer.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<decimal?>("HeightInches")
+                        .HasColumnType("numeric");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -422,6 +425,9 @@ namespace Packer.Data.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<decimal?>("WeightLbs")
+                        .HasColumnType("numeric");
 
                     b.HasKey("Id");
 
