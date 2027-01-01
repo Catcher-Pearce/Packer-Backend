@@ -19,6 +19,7 @@ public class EditGearRequest : IValidatableObject
     public bool? IsConsumable { get; init; }
     public bool? IsStackable { get; init; }
     public SleepingBagDetailsRequest? SleepingBag { get; init; }
+    public SleepingPadDetailsRequest? SleepingPad { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

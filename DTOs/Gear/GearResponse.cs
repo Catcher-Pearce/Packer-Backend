@@ -18,6 +18,11 @@ public record GearResponse(
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SleepingBagDetailsResponse? SleepingBag { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SleepingPadDetailsResponse? SleepingPad { get; init; }
 }
 
 public record SleepingBagDetailsResponse(decimal? LowerLimitTempF, decimal? ComfortTempF);
+
+public record SleepingPadDetailsResponse(decimal? RValue);

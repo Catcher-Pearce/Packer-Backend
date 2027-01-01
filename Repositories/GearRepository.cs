@@ -16,6 +16,7 @@ public class GearRepository(PackerDbContext db)
         return db.Gear
             .AsNoTracking()
             .Include(gear => gear.SleepingBag)
+            .Include(gear => gear.SleepingPad)
             .Where(gear => gear.UserId == userId)
             .ToListAsync(cancellationToken);
     }
@@ -24,6 +25,7 @@ public class GearRepository(PackerDbContext db)
     {
         return db.Gear
             .Include(gear => gear.SleepingBag)
+            .Include(gear => gear.SleepingPad)
             .SingleOrDefaultAsync(gear => gear.Id == id && gear.UserId == userId, cancellationToken);
     }
 

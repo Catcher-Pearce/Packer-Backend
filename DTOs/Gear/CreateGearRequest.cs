@@ -23,6 +23,7 @@ public class CreateGearRequest : IValidatableObject
     public bool IsConsumable { get; init; }
     public bool IsStackable { get; init; }
     public SleepingBagDetailsRequest? SleepingBag { get; init; }
+    public SleepingPadDetailsRequest? SleepingPad { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -30,6 +31,12 @@ public class CreateGearRequest : IValidatableObject
         {
             yield return new ValidationResult(
                 "Sleeping bag details require the SleepingBag category.", [nameof(SleepingBag)]);
+        }
+
+        if (SleepingPad is not null && Category != GearCategory.SleepingPad)
+        {
+            yield return new ValidationResult(
+                "Sleeping pad details require the SleepingPad category.", [nameof(SleepingPad)]);
         }
     }
 }

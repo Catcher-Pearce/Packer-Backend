@@ -11,6 +11,7 @@ public class Gear
     public bool IsConsumable { get; set; }
     public bool IsStackable { get; set; }
     public SleepingBag? SleepingBag { get; set; }
+    public SleepingPad? SleepingPad { get; set; }
     public long Version { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }

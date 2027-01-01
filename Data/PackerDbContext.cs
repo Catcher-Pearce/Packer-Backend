@@ -14,6 +14,7 @@ public class PackerDbContext(DbContextOptions<PackerDbContext> options)
     public DbSet<TripGear> TripGear => Set<TripGear>();
     public DbSet<TripFood> TripFood => Set<TripFood>();
     public DbSet<SleepingBag> SleepingBags => Set<SleepingBag>();
+    public DbSet<SleepingPad> SleepingPads => Set<SleepingPad>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -52,6 +53,16 @@ public class PackerDbContext(DbContextOptions<PackerDbContext> options)
         sleepingBag.HasOne(item => item.Gear)
             .WithOne(item => item.SleepingBag)
             .HasForeignKey<SleepingBag>(item => item.GearId);
+
+        var sleepingPad = builder.Entity<SleepingPad>();
+        sleepingPad.ToTable("sleeping_pad", "public", table =>
+            table.HasCheckConstraint("CK_sleeping_pad_r_value", "r_value >= 0"));
+        sleepingPad.HasKey(item => item.GearId);
+        sleepingPad.Property(item => item.GearId).ValueGeneratedNever();
+        sleepingPad.Property(item => item.RValue).HasColumnName("r_value");
+        sleepingPad.HasOne(item => item.Gear)
+            .WithOne(item => item.SleepingPad)
+            .HasForeignKey<SleepingPad>(item => item.GearId);
     }
 
     private static void ConfigureRecord<TEntity>(EntityTypeBuilder<TEntity> entity) where TEntity : class

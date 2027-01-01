@@ -43,6 +43,9 @@ public class GearService(GearRepository repository)
             };
         }
 
+        if (request.SleepingPad is { } pad)
+            gear.SleepingPad = new SleepingPad { GearId = gear.Id, RValue = pad.RValue };
+
         await repository.AddAsync(gear, cancellationToken);
         return ToResponse(gear);
     }
@@ -58,6 +61,7 @@ public class GearService(GearRepository repository)
             return null;
 
         ApplySleepingBagEdit(request, gear);
+        ApplySleepingPadEdit(request, gear);
 
         if (request.Name is { } name)
             gear.Name = name.Trim();
@@ -101,6 +105,21 @@ public class GearService(GearRepository repository)
         }
     }
 
+    private static void ApplySleepingPadEdit(EditGearRequest request, Gear gear)
+    {
+        if (request.SleepingPad is not { } details)
+            return;
+
+        if ((request.Category ?? gear.Category) != GearCategory.SleepingPad)
+            throw new ValidationException("Sleeping pad details require the SleepingPad category.");
+
+        if (details.HasRValue)
+        {
+            gear.SleepingPad ??= new SleepingPad { GearId = gear.Id };
+            gear.SleepingPad.RValue = details.RValue;
+        }
+    }
+
     public async Task<GearResponse?> DeleteAsync(
         Guid id,
         int userId,
@@ -125,6 +144,9 @@ public class GearService(GearRepository repository)
             IsStackable = gear.IsStackable,
             SleepingBag = gear.Category == GearCategory.SleepingBag && gear.SleepingBag is { } details
                 ? new SleepingBagDetailsResponse(details.LowerLimitTempF, details.ComfortTempF)
+                : null,
+            SleepingPad = gear.Category == GearCategory.SleepingPad && gear.SleepingPad is { } pad
+                ? new SleepingPadDetailsResponse(pad.RValue)
                 : null
         };
     }

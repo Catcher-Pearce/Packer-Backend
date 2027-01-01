@@ -234,6 +234,23 @@ namespace Packer.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Packer.Models.SleepingPad", b =>
+                {
+                    b.Property<Guid>("GearId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("RValue")
+                        .HasColumnType("numeric")
+                        .HasColumnName("r_value");
+
+                    b.HasKey("GearId");
+
+                    b.ToTable("sleeping_pad", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_sleeping_pad_r_value", "r_value >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Packer.Models.Trip", b =>
                 {
                     b.Property<Guid>("Id")
@@ -515,6 +532,17 @@ namespace Packer.Data.Migrations
                     b.Navigation("Gear");
                 });
 
+            modelBuilder.Entity("Packer.Models.SleepingPad", b =>
+                {
+                    b.HasOne("Packer.Models.Gear", "Gear")
+                        .WithOne("SleepingPad")
+                        .HasForeignKey("Packer.Models.SleepingPad", "GearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gear");
+                });
+
             modelBuilder.Entity("Packer.Models.Trip", b =>
                 {
                     b.HasOne("Packer.Models.User", "User")
@@ -559,6 +587,8 @@ namespace Packer.Data.Migrations
             modelBuilder.Entity("Packer.Models.Gear", b =>
                 {
                     b.Navigation("SleepingBag");
+
+                    b.Navigation("SleepingPad");
                 });
 #pragma warning restore 612, 618
         }

@@ -76,9 +76,10 @@ public class GearController(GearService gearService, UserManager<User> userManag
             return Conflict(new { message = "The gear changed while it was being edited. Reload it and retry." });
         }
         catch (DbUpdateException error) when (error.InnerException is PostgresException
-            { ConstraintName: "PK_sleeping_bag" or "FK_sleeping_bag_gear_GearId" or "CK_sleeping_bag_temperature_order" })
+            { ConstraintName: "PK_sleeping_bag" or "FK_sleeping_bag_gear_GearId" or "CK_sleeping_bag_temperature_order"
+                or "PK_sleeping_pad" or "FK_sleeping_pad_gear_GearId" })
         {
-            return Conflict(new { message = "The sleeping bag changed while it was being edited. Reload it and retry." });
+            return Conflict(new { message = "The gear details changed while they were being edited. Reload it and retry." });
         }
     }
     
